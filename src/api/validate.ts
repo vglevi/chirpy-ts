@@ -14,7 +14,21 @@ export async function handlerValidateJSON(req: Request, res: Response) {
     return;
   }
 
-  const respBody = { valid: true };
+  const respBody = { cleanedBody: getCleanedBody(params.body) };
   res.header("Content-Type", "application/json");
   res.status(200).send(JSON.stringify(respBody));
+}
+
+function getCleanedBody(body: string) {
+  const badWords = ["kerfuffle", "sharbert", "fornax"];
+
+  const cleanedWords: string[] = [];
+  for (const word of body.split(" ")) {
+    if (badWords.includes(word.toLowerCase())) {
+      cleanedWords.push("****");
+    } else {
+      cleanedWords.push(word);
+    }
+  }
+  return cleanedWords.join(" ");
 }
