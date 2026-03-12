@@ -6,7 +6,11 @@ import {
   errorMiddleware,
 } from "./api/middleware.js";
 import { handlerResetHits, handlerWriteHits } from "./api/hits.js";
-import { handlerValidateJSON } from "./api/validate.js";
+import {
+  handlerGetChirps,
+  handlerGetChirp,
+  handlerPostChirp,
+} from "./api/chirps.js";
 import postgres from "postgres";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -26,12 +30,17 @@ app.use("/app", middlewareMetricsInc, express.static("./src/app"));
 app.get("/api/healthz", (req, res, next) => {
   Promise.resolve(handlerReadiness(req, res)).catch(next);
 });
-app.post("/api/validate_chirp", (req, res, next) => {
-  Promise.resolve(handlerValidateJSON(req, res)).catch(next);
-});
-
 app.post("/api/users", (req, res, next) => {
   Promise.resolve(handlerCreateUser(req, res)).catch(next);
+});
+app.post("/api/chirps", (req, res, next) => {
+  Promise.resolve(handlerPostChirp(req, res)).catch(next);
+});
+app.get("/api/chirps", (req, res, next) => {
+  Promise.resolve(handlerGetChirps(req, res)).catch(next);
+});
+app.get("/api/chirps/:chirpId", (req, res, next) => {
+  Promise.resolve(handlerGetChirp(req, res)).catch(next);
 });
 
 app.get("/admin/metrics", (req, res, next) => {
