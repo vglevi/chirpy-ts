@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { BadRequestError, NotFoundError } from "./errors.js";
 import { createChirp, getChirp, getChirps } from "../db/queries/chirps.js";
+import { getBearerToken, validateJWT } from "../auth.js";
+import { config } from "../config.js";
 
 function getCleanedBody(body: string) {
   const badWords = ["kerfuffle", "sharbert", "fornax"];
@@ -17,21 +19,23 @@ function getCleanedBody(body: string) {
 }
 
 export async function handlerPostChirp(req: Request, res: Response) {
-  type parameters = { body: string; userId: string };
-
+  type parameters = { body: string };
   const params: parameters = req.body;
+
+  const token = getBearerToken(req);
+  const userId = validateJWT(token, config.api.secret);
 
   if (params.body.length > 140) {
     throw new BadRequestError("Chirp is too long. Max length is 140");
   }
 
-  params.body = getCleanedBody(params.body);
-
-  if (!params.body || !params.userId) {
+  if (!params.body || !userId) {
     throw new BadRequestError("Missing required fields");
   }
 
-  const chirp = await createChirp(params);
+  const cleaned = getCleanedBody(params.body);
+
+  const chirp = await createChirp({ body: cleaned, userId: userId });
 
   if (!chirp) {
     throw new Error("Couldn't create chirp");
