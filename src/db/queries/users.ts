@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { db } from "../index.js";
 import { NewUser, users } from "../schema.js";
 
@@ -16,4 +17,9 @@ export async function resetUsers() {
     return "Users table reset were successful!";
   }
   return "Couldn't reset users table";
+}
+
+export async function getUser(email: string) {
+  const [result] = await db.select().from(users).where(eq(users.email, email));
+  return result;
 }
