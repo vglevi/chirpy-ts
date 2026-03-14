@@ -50,6 +50,7 @@ export async function handlerLogin(req: Request, res: Response) {
       email: user.email,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
+      isChirpyRed: user.isChirpyRed,
       token: accessToken,
       refreshToken: refreshToken.token,
     } satisfies UserResponse & { token: string; refreshToken: string }),
