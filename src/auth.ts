@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
 import { BadRequestError, UnauthorizedError } from "./api/errors.js";
 import { Request } from "express";
+import { randomBytes } from "node:crypto";
 
 const TOKEN_ISSUER = "chirpy";
 
@@ -74,4 +75,8 @@ export function getBearerToken(req: Request): string {
   }
 
   return splitAuth[1];
+}
+
+export function makeRefreshToken() {
+  return randomBytes(32).toString("hex");
 }
