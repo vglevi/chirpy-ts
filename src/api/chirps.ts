@@ -50,11 +50,25 @@ export async function handlerPostChirp(req: Request, res: Response) {
   res.status(201).send(JSON.stringify(chirp));
 }
 
-export async function handlerGetChirps(_: Request, res: Response) {
-  const chirps = await getChirps();
+export async function handlerGetChirps(req: Request, res: Response) {
+  let authorId: string = "";
+  let authorIdQuery = req.query.authorId;
+  if (typeof authorIdQuery === "string") {
+    authorId = authorIdQuery;
+  }
+
+  let sort: string = "";
+  let sortQuery = req.query.sort;
+  if (typeof sortQuery === "string") {
+    sort = sortQuery;
+  }
+
+  const chirps = await getChirps(authorId);
 
   res.header("Content-Type", "application/json");
-  res.status(200).send(JSON.stringify(chirps));
+  res
+    .status(200)
+    .send(JSON.stringify(sort === "desc" ? chirps.reverse() : chirps));
 }
 
 export async function handlerGetChirp(req: Request, res: Response) {
